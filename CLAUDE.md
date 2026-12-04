@@ -18,13 +18,32 @@ Read the narrowest one that applies before you write code.
 - `docs/tickets/` — the tickets engineers work, written as they arrive on a sprint board
 - `docs/specs/` — where plans go before code does, and the template they follow
 - `docs/ORG-STANDARDS.md` — the org-wide engineering standards every service is measured against
-- `.claude/` — the skills (`/spec`, `/pr`, `/ship-ready`) and the `bug-investigator` subagent. Open Claude Code at this root and they are available everywhere
+- `.claude/` — the skills (`/spec`, `/pr`, `/ship-ready`, `/submit`) and the `bug-investigator` subagent. Open Claude Code at this root and they are available everywhere
 - `build-battle/` — the exercise brief and the scoring rubric
 - `build-battle/merchant-console/` — Northwind Payments, the application itself
 - `.github/` — pull request template and the grading workflow
 
+## Commands
+
+Run these in `build-battle/merchant-console/`:
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server on http://localhost:3000 |
+| `npm test` | Vitest, once |
+| `npx vitest run src/lib/csv.test.ts` | A single test file |
+| `npm run lint` | ESLint through Next |
+| `npx tsc --noEmit` | Type check |
+
+Vitest only picks up `src/**/*.test.ts` and runs in Node with no DOM, so UI changes have to be checked in the browser.
+
+## Architecture
+
+Seed data is generated in `src/data/generate.ts`, and held in memory by `src/data/store.ts`. Payment lists and exports filter and sort through `src/data/queries.ts`; the dashboard figures are computed in `src/data/metrics.ts` and `src/data/analytics.ts`.
+
 ## Conventions
 
+- `docs/ORG-STANDARDS.md` applies to all changes. Among other things, no `console.log`, commented-out code, or TODO reaches `main`.
 - Plan before you build. `/spec` turns a ticket into a written plan that cites real files; it is scored.
 - Read before you edit. A second implementation of an existing helper is a defect, not a shortcut.
 - Never edit seed data to make a failing case disappear.
@@ -37,3 +56,9 @@ Work is submitted as a pull request against this repository and scored automatic
 - Branch from `main` with the ticket ID: `NWP-201-issue-cards`
 - Commit subjects carry the ticket ID: `NWP-201: issue virtual cards`
 - Fill in the pull request template. The grader reads it.
+
+## Release Standards
+
+- All changes need test evidence before merging.
+- No direct commits to `main`.
+- Every PR must include a one-line business impact summary.
