@@ -29,6 +29,7 @@ Run these in `build-battle/merchant-console/`:
 
 | Command | What it does |
 | --- | --- |
+| `npm install` | Install dependencies, needed in a fresh clone |
 | `npm run dev` | Dev server on http://localhost:3000 |
 | `npm test` | Vitest, once |
 | `npx vitest run src/lib/csv.test.ts` | A single test file |
@@ -56,6 +57,7 @@ Work is submitted as a pull request against this repository and scored automatic
 - Branch from `main` with the ticket ID: `NWP-201-issue-cards`
 - Commit subjects carry the ticket ID: `NWP-201: issue virtual cards`
 - Fill in the pull request template. The grader reads it.
+- `/submit` targets `JJFromTenex/claude-code-training`. Compare that with `git remote -v` before running it.
 
 ## Release Standards
 
