@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { Payment } from "@/data/types"
-import { EXPORT_COLUMNS, exportFilename, toCsv } from "./csv"
+import {
+  DEFAULT_EXPORT_COLUMNS,
+  EXPORT_COLUMNS,
+  exportFilename,
+  parseExportColumns,
+  toCsv,
+} from "./csv"
 
 /**
  * The export is the file ops hands to a merchant, so a broken cell is a
@@ -81,5 +87,38 @@ describe("exportFilename", () => {
     expect(exportFilename(new Date("2026-03-14T23:00:00.000Z"))).toBe(
       "payments-2026-03-14.csv",
     )
+  })
+
+  it("names the scope before the date", () => {
+    expect(
+      exportFilename(new Date("2026-08-13T09:00:00.000Z"), "disputed"),
+    ).toBe("payments-disputed-2026-08-13.csv")
+  })
+})
+
+describe("parseExportColumns", () => {
+  it("keeps a subset of columns in the requested order", () => {
+    const columns = parseExportColumns("amount,id")!
+    expect(toCsv([payment], columns)).toBe("amount,id\n$250.00,pay_0001")
+  })
+
+  it("leaves the card last four out by default", () => {
+    const columns = parseExportColumns(null)!
+    expect(columns).toEqual(DEFAULT_EXPORT_COLUMNS)
+    expect(columns).toHaveLength(EXPORT_COLUMNS.length - 1)
+    expect(columns).not.toContain("last4")
+    expect(toCsv([payment], columns)).not.toContain("4242")
+  })
+
+  it("rejects an empty selection", () => {
+    expect(parseExportColumns("")).toBeNull()
+  })
+
+  it("rejects a request containing an unknown column", () => {
+    expect(parseExportColumns("id,password")).toBeNull()
+  })
+
+  it("drops a repeated column", () => {
+    expect(parseExportColumns("id,id")).toEqual(["id"])
   })
 })
